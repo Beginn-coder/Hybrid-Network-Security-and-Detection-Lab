@@ -27,6 +27,9 @@ The console's interface assignment follows adapter order (`em0`, `em1`, `em2`). 
 2. Accept defaults through the installer: **Install**, keymap, **Auto (ZFS)** or **Auto (UFS)**, whole disk.
 3. When asked, reboot and eject the ISO.
 
+<img width="763" height="428" alt="Screenshot 2026-10-25 164026" src="https://github.com/user-attachments/assets/6a8fba68-61d9-42b4-ab0d-fb98e2236612" />
+
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
