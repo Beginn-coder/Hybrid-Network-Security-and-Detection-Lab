@@ -21,6 +21,9 @@ A pfSense CE 2.7.2 VM installed with three network adapters.
 
 The console's interface assignment follows adapter order (`em0`, `em1`, `em2`). Confirm each interface's MAC against the VirtualBox adapter MAC when assigning.
 
+<img width="763" height="428" alt="Screenshot 2026-10-25 164026" src="https://github.com/user-attachments/assets/248c98fe-456b-4240-ad65-94587521fed6" />
+
+
 ## Steps
 
 1. Attach the ISO and boot.
