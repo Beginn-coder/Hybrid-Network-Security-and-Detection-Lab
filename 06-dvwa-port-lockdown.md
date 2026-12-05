@@ -44,6 +44,9 @@ systemctl status dvwa-lockdown.service
 
 The `-C ... ||` check makes the unit idempotent, so it never stacks duplicate rules.
 
+<img width="868" height="260" alt="Screenshot 2026-10-25 134926" src="https://github.com/user-attachments/assets/77d4bb3d-314a-4a9e-a3c5-e4733bcc68e9" />
+
+
 ## Verify
 
 ```bash
