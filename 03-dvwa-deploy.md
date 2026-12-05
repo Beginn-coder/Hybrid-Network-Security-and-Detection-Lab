@@ -62,6 +62,9 @@ docker compose ps
 
 4. In a browser, open `http://<VM-IP>:4280/setup.php` and click **Create / Reset Database**, then log in with DVWA's documented default credentials.
 
+<img width="821" height="955" alt="Screenshot 2026-10-25 144809" src="https://github.com/user-attachments/assets/8cf4432b-ee80-40db-8cc9-dcfc0d057dcf" />
+
+
 ## Verify
 
 ```bash
