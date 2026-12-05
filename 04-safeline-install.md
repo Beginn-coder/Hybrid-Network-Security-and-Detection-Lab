@@ -24,7 +24,10 @@ sudo bash safeline-setup.sh
 
 3. Browse to `https://<VM-IP>:9443` and accept the self-signed certificate warning. The console is the Chinese-language "Raychi" Personal Edition UI.
 
-4. If you missed the admin credentials the installer printed, regenerate them:
+<img width="510" height="413" alt="Screenshot 2026-10-24 223805" src="https://github.com/user-attachments/assets/7c8fb3e4-bd44-4065-8954-db5bcc51224e" />
+
+
+5. If you missed the admin credentials the installer printed, regenerate them:
 
 ```bash
 docker exec safeline-mgt resetadmin
