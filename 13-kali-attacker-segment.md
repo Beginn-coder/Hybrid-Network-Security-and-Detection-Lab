@@ -22,6 +22,7 @@ Console option **1) Assign interfaces**: assign the third adapter (`em2`) as **O
 | IPv4 config | Static, `10.20.20.1/24` |
 | Block private / bogon | Unticked |
 
+<img width="724" height="343" alt="image" src="https://github.com/user-attachments/assets/e205ca95-98f3-4ac5-b876-9d5ebd834292" />
 
 
 ### 3. DHCP for Kali
@@ -60,4 +61,4 @@ On pfSense: **Status > System Logs > Firewall** shows the passes and blocks. In 
 - Source attribution is preserved because the port forward does not source-NAT the inbound traffic.
 
 ## Next
-Telemetry and detection: pfSense log shipping, SafeLine event export, Suricata, Wazuh.
+Telemetry and detection: pfSense log shipping, SafeLine event export, Suricata, Security Onion.
