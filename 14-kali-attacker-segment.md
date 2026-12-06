@@ -61,4 +61,4 @@ On pfSense: **Status > System Logs > Firewall** shows the passes and blocks. In 
 - Source attribution is preserved because the port forward does not source-NAT the inbound traffic.
 
 ## Next
-Telemetry and detection: pfSense log shipping, SafeLine event export, Suricata, Wazuh.
+Telemetry and detection: pfSense log shipping, SafeLine event export, Suricata, Security Onion.
