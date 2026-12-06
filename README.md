@@ -25,8 +25,7 @@ Kali (10.20.20.0/24) --> pfSense (ATTACKER if) --> pfSense (LAN if) --> SafeLine
 | 10 | pfSense initial configuration | [10-pfsense-initial-config.md](10-pfsense-initial-config.md) |
 | 11 | Move Ubuntu behind pfSense | [11-ubuntu-behind-pfsense.md](11-ubuntu-behind-pfsense.md) |
 | 12 | WAN port forward to the WAF | [12-wan-port-forward.md](12-wan-port-forward.md) |
-| 13 | Troubleshooting: hypervisor stalls | [13-troubleshooting-hypervisor-stalls.md](13-troubleshooting-hypervisor-stalls.md) |
-| 14 | Kali attacker network segment | [14-kali-attacker-segment.md](14-kali-attacker-segment.md) |
+| 13 | Kali attacker network segment | [14-kali-attacker-segment.md](14-kali-attacker-segment.md) |
 
 ## Boot order
 
@@ -50,3 +49,36 @@ If Kali reports "no route to host", check that pfSense is running first.
 
 - `<VM-IP>`: the Ubuntu VM's current IP address.
 - Files are edited over SSH with `nano`. Pasting multi-line commands into the VirtualBox console mangles `$` and line breaks, so use SSH.
+
+
+
+## Troubleshooting
+### Symptom
+Guests freeze or stall for seconds at a time. The VirtualBox status bar shows a green turtle, and `VBox.log` contains "Snail execution mode" (NEM mode).
+
+### Cause
+Windows 11 Pro 25H2 runs Virtualization-Based Security (VBS) with the Hyper-V hypervisor active. VirtualBox falls back to the slow Windows Hypervisor Platform path.
+
+### Fix
+
+1. Open **gpedit.msc**: Computer Configuration > Administrative Templates > System > Device Guard > **Turn On Virtualization Based Security** and set it to **Disabled** (explicitly, not "Not Configured"). Without this, VBS re-enables itself.
+2. In an **Administrator** command prompt:
+
+```bat
+bcdedit /set hypervisorlaunchtype off
+bcdedit /set vsmlaunchtype off
+```
+
+3. **Restart** (not Shut down, because Fast Startup keeps the old state).
+
+### Verify
+
+```bat
+systeminfo | findstr /i hypervisor
+```
+
+It should no longer report a hypervisor in use. Start a VM and confirm that the turtle icon is gone and `VBox.log` has no "Snail" line.
+
+### Notes
+- Disabling Hyper-V affects WSL2, Docker Desktop and Windows Sandbox on the host. Revert with `bcdedit /set hypervisorlaunchtype auto` if you need them.
+- This was needed even though the host Windows was non-activated, so activation state is not the cause.
