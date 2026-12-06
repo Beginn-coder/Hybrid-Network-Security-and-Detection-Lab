@@ -22,6 +22,9 @@ Console option **1) Assign interfaces**: assign the third adapter (`em2`) as **O
 | IPv4 config | Static, `10.20.20.1/24` |
 | Block private / bogon | Unticked |
 
+<img width="725" height="278" alt="image" src="https://github.com/user-attachments/assets/4d37acc6-94c5-4f10-87b6-ed0937c39ae9" />
+
+
 ### 3. DHCP for Kali
 **Services > DHCP Server > ATTACKER**: enable, range `10.20.20.100` to `10.20.20.200`.
 
