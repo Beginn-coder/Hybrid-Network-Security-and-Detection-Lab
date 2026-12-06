@@ -1,4 +1,4 @@
-# 14: Kali Attacker Network Segment
+# 13: Kali Attacker Network Segment
 
 ## Goal
 Kali lives on its own isolated segment (`10.20.20.0/24`) behind pfSense. Its only route to the target is through the firewall, then the WAF.
