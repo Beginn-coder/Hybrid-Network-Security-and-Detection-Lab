@@ -1,10 +1,10 @@
-# 15: Suricata IDS on the Ubuntu VM
+# 14: Suricata IDS on the Ubuntu VM
 
 ## Goal
 Suricata 8.x watching the WAF-facing NIC in alert-only (IDS) mode, with ET Open rules and a custom marker rule, writing `eve.json`.
 
 ## Prerequisites
-- Tasks 01 to 14 complete (Kali attacker segment working)
+- Tasks 01 to 13 complete (Kali attacker segment working)
 - Internet access from the VM (through pfSense) for `suricata-update`
 - About 2 GB of free RAM (the VM has 8 GB shared with SafeLine)
 
