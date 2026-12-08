@@ -1,5 +1,5 @@
 # Hybrid-Network-Security-and-Detection-Lab
-A segmented hybrid security lab simulating external Kali Linux attacks against a vulnerable web app (DVWA) protected by a SafeLine WAF and pfSense firewall. Integrated Security Onion for full packet capture, IDS/NSM monitoring, and log analysis to detect, analyze, and mitigate OWASP Top 10 threats across network layers.
+A segmented hybrid security lab simulating external Kali Linux attacks against a vulnerable web app (DVWA) protected by a SafeLine WAF and pfSense firewall. Integrated Wazuh as a cloud-hosted SIEM to centralize log collection, write custom detection rules, and correlate cross-layer attack activity into actionable alerts.
 
 > **Warning:** DVWA is intentionally vulnerable. Never expose it to the internet outside a controlled, firewalled lab. All credentials, hostnames and addresses in these notes are placeholders or lab-only defaults.
 
