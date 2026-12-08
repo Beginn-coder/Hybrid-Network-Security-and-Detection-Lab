@@ -8,70 +8,97 @@ An end-to-end guide for deploying **Wazuh 4.14** on a fresh DigitalOcean Ubuntu 
 
 ### Droplet Specifications
 * **Operating System:** Ubuntu 22.04 LTS or Ubuntu 24.04 LTS
-* **Sizing (1–25 agents):** Minimum **4 vCPUs, 8 GB RAM**, and **50–160 GB NVMe SSD** (Wazuh Indexer requires at least 8 GB RAM for stable indexing)
+* **Sizing:** Minimum **2 vCPUs, 8 GB RAM**, and **160 GB NVMe SSD** (Wazuh Indexer requires at least 8 GB RAM for stable indexing)
 
-### Inbound Cloud Firewall Rules
-Configure a DigitalOcean Cloud Firewall attached to your Wazuh Droplet to restrict public exposure:
 
-| Port / Protocol | Service | Allowed Source |
-| :--- | :--- | :--- |
-| **22 (TCP)** | SSH Management | Admin static IP |
-| **443 (TCP)** | Wazuh Web Dashboard | Admin static IP / VPN |
-| **1514 (TCP)** | Wazuh Agent event ingestion | `ubuntu-waf` IP / VPC |
-| **1515 (TCP)** | Wazuh Agent enrollment | `ubuntu-waf` IP / VPC |
-| **55000 (TCP)** | Wazuh RESTful API | Localhost / VPC only |
+## Phase 1: Provision the DigitalOcean Droplet
 
+1. Create your DigitalOcean account(if you don't have one), then log in to the DigitalOcean Control Panel and click Create -> Droplets. <img width="1361" height="686" alt="image" src="https://github.com/user-attachments/assets/2741e6b3-d92c-41c4-92ad-0bceab0773c6" />
+2. Choose an image and size: Select Ubuntu 24.04 LTS (or 22.04 LTS) and Select Basic (or General Purpose) with at least 2 vCPUs and 8 GB RAM (required for the Wazuh Indexer) and 80 GB–160 GB NVMe SSD storage.. <img width="669" height="954" alt="Screenshot 2026-12-06 225749" src="https://github.com/user-attachments/assets/cfcf4120-117a-4db1-95d2-af889d7b5880" />
+3. Authentication: Choose SSH Key (recommended) and add your public key or create a password.
+4. Hostname: Name the Droplet (e.g., wazuh-siem) and click Create Droplet.
+5. Copy the Droplet's Public IPv4 Address.
+
+
+## Phase 2: Configure the DigitalOcean Cloud Firewall
+
+1. In the DigitalOcean Control Panel, go to Networking -> Firewalls and click Create Firewall.
+2. Name the firewall (e.g., wazuh-fw) and configure the Inbound Rules:
+
+| Action | Type | Protocol | Port Range | Allowed Source | 
+| :--- | :--- | :--- | :--- | :--- |
+| Allow | ICMP | ICMP | | Local IP | 
+| Allow | SSH | TCP | 22 | Local IP | 
+| Allow | HTTPS | TCP | 443 | Local IP | 
+| Allow | Custom | TCP | 1514 | Local IP |
+| Allow | Custom | TCP | 1515 | Local IP |
+| Allow | Custom | TCP | 55000 | Local IP | 
+| Allow | All UDP | TCP | All Ports | Local IP |
+
+3. Under Apply to Droplets, attach wazuh-fw to your wazuh-siem Droplet and click Create Firewall. 
 ---
-
-## 2. Installing Wazuh 4.14 on DigitalOcean
+## Phase 3: Install Wazuh 4.14 (All-in-One)
 
 SSH into your new Ubuntu Droplet and run the official Wazuh 4.14 all-in-one installation script:
 
 ```bash
 sudo apt-get update && sudo apt-get upgrade -y
-curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
-sudo bash ./wazuh-install.sh -a
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh sudo bash ./wazuh-install.sh -a
 ```
-
+(The -a flag installs the Wazuh Indexer, Wazuh Server/Manager, and Wazuh Dashboard on the same node and generates random passwords).
 * **Save Credentials:** Record the generated `admin` password printed at the end of the installation. You can also retrieve all generated passwords later from the archive:
   ```bash
   sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
   ```
-* **Dashboard Access:** Open `https://<WAZUH_MANAGER_IP>` in your browser and sign in with `admin`.
+## Phase 4: Verify Services & Dashboard Access
 
+1. Confirm all three central services are running: sudo systemctl status wazuh-indexer wazuh-manager wazuh-dashboard
+2. Open `https://<DROPLET_PUBLIC_IP>` in your browser and sign in with `admin`. 
 ---
 
-## 3. Enrolling the `ubuntu-waf` Agent
+## 2. Enrolling the `ubuntu-waf` Agent
 
-Assuming the Wazuh agent package is installed on `ubuntu-waf`, point it to your DigitalOcean Wazuh Manager IP and register it.
+To install and enroll a brand-new Wazuh 4.14 agent as ubuntu-waf on your Ubuntu VM
 
-Run the following on **`ubuntu-waf`**:
+### 1. Add the Official Wazuh 4.14 Repository
 
 ```bash
-# 1. Stop the agent service
-sudo systemctl stop wazuh-agent
-
-# 2. Configure the Wazuh Manager IP in ossec.conf
-sudo sed -i 's|<address>.*</address>|<address><WAZUH_MANAGER_IP></address>|' /var/ossec/etc/ossec.conf
-
-# 3. Enroll the agent with the manager (port 1515)
-sudo /var/ossec/bin/agent-auth -m <WAZUH_MANAGER_IP> -A ubuntu-waf
-
-# 4. Enable and start the agent
-sudo systemctl daemon-reload
-sudo systemctl enable --now wazuh-agent
+curl -s https://wazuh.com | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
+echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://wazuh.com stable main" | tee -a /etc/apt/sources.list.d/wazuh.list
+sudo apt-get update
 ```
 
-### Verify Agent Connection
+### 2. Install and Enroll the Agent (ubuntu-waf)
+Pass WAZUH_MANAGER (your DigitalOcean Droplet's Public IP) and WAZUH_AGENT_NAME='ubuntu-waf' during installation so the package configures /var/ossec/etc/ossec.conf and registers the agent name automatically:
+
+```bash
+sudo WAZUH_MANAGER="<DROPLET_PUBLIC_IP>" WAZUH_AGENT_NAME="ubuntu-waf" apt-get install wazuh-agent=4.14.11-1 -y
+
+```
+### 3. Enable and Start the Agent Service
+Enable the service to start on boot, start it immediately, and disable the Wazuh repo afterward (recommended by Wazuh so accidental apt upgrade runs don't mismatch the agent and manager versions):
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
+sudo sed -i "s/^deb/#deb/" /etc/apt/sources.list.d/wazuh.list
+sudo apt-get update
+```
+
+### 4. Verify Agent Connection
 Confirm `ubuntu-waf` connects cleanly to port `1514`:
 ```bash
 sudo tail -n 15 /var/ossec/logs/ossec.log
 ```
 Look for: `Connected to the server (<WAZUH_MANAGER_IP>:1514/tcp)`.
 
+On the Wazuh Manager (DigitalOcean Droplet): Verify ubuntu-waf appears in the active agent list:
+```bash
+sudo /var/ossec/bin/agent_control -l
+```
 ---
 
-## 4. Centralized Log Collection (`agent.conf`)
+## 2. Centralized Log Collection (`agent.conf`)
 
 Instead of editing `ossec.conf` individually on endpoints, configure log ingestion centrally on the **Wazuh Manager** under the `default` agent group so it automatically pushes to `ubuntu-waf`.
 
