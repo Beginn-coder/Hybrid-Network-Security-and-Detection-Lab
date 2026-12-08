@@ -26,7 +26,8 @@ Kali (10.20.20.0/24) --> pfSense (ATTACKER if) --> pfSense (LAN if) --> SafeLine
 | 11 | Move Ubuntu behind pfSense | [11-ubuntu-behind-pfsense.md](11-ubuntu-behind-pfsense.md) |
 | 12 | WAN port forward to the WAF | [12-wan-port-forward.md](12-wan-port-forward.md) |
 | 13 | Kali attacker network segment | [13-kali-attacker-segment.md](13-kali-attacker-segment.md) |
-| 14 | Suricata Deployment | [14-suricata-ids](14-suricata-ids) |
+| 14 | Suricata Deployment | [14-suricata-ids.md](14-suricata-ids.md) |
+| 15 | Wazuh Deployment | [15-wazuh-deployment.md](15-wazuh-deployment.md) |
 
 ## Boot order
 
