@@ -163,20 +163,18 @@ sudo nano /var/ossec/etc/rules/local_rules.xml
 Paste the complete ruleset below:
 
 ```xml
-<!-- ===== SafeLine WAF (source: /var/log/safeline/events.log; stock json decoder) ===== -->
+<!-- Custom SafeLine WAF Rules -->
 <group name="local,safeline,waf,">
-
-  <!-- Base rule matching SafeLine JSON events -->
-  <rule id="100200" level="0">
+  <rule id="100200" level="3">
     <decoded_as>json</decoded_as>
     <field name="log_source">safeline-waf</field>
     <description>SafeLine WAF event</description>
   </rule>
 
-  <!-- action 1 = blocked (uses PCRE2 regex because 'action' is a static Wazuh field) -->
+  <!-- action 1 = blocked -->
   <rule id="100201" level="5">
     <if_sid>100200</if_sid>
-    <regex type="pcre2">"action"\s*:\s*"?1"?\b</regex>
+    <match>"action":1</match>
     <description>SafeLine blocked $(url_path) from $(src_ip)</description>
     <mitre><id>T1190</id></mitre>
   </rule>
@@ -184,7 +182,7 @@ Paste the complete ruleset below:
   <!-- action 0 = detected but allowed through -->
   <rule id="100202" level="10">
     <if_sid>100200</if_sid>
-    <regex type="pcre2">"action"\s*:\s*"?0"?\b</regex>
+    <match>"action":0</match>
     <description>SafeLine detected but did NOT block $(url_path) from $(src_ip)</description>
     <mitre><id>T1190</id></mitre>
   </rule>
@@ -195,46 +193,45 @@ Paste the complete ruleset below:
     <description>SafeLine engine timed out: request passed uninspected</description>
   </rule>
 
+  <!-- JSON events store IP in dynamic data.src_ip, requiring same_field -->
   <rule id="100204" level="10" frequency="20" timeframe="60">
     <if_matched_sid>100201</if_matched_sid>
-    <same_source_ip />
-    <description>SafeLine: 20+ blocks from one source in 60s (scan or attack burst)</description>
+    <same_field>src_ip</same_field>
+    <description>SafeLine: 20+ blocks from $(src_ip) in 60s (scan or attack burst)</description>
     <mitre><id>T1595</id></mitre>
   </rule>
+</group>
 
 </group>
 
-<!-- ===== pfSense (source: /var/log/pfsense/pfsense.log; stock decoder "pf", parent rule 87701) ===== -->
+<!-- Custom pfSense Firewall Rules -->
 <group name="local,pfsense,firewall,">
-
-  <!-- DNS to pfSense on the attacker interface is blocked by design; must precede 100300 -->
   <rule id="100303" level="0">
     <if_sid>87701</if_sid>
-    <field name="interface">^em2$</field>
-    <dstport>^53$</dstport>
+    <match>,em2,match.block,</match>
+    <regex type="pcre2">,10\.20\.20\.\d+,\d+\.\d+\.\d+\.\d+,\d+,53,</regex>
     <description>DNS to pfSense blocked on the ATTACKER interface (by design)</description>
+  </rule>
+
+  <!-- Suppress known benign broadcast noise; must precede 100300 -->
+  <rule id="100302" level="0">
+    <if_sid>87700</if_sid>
+    <match>192.168.1.152</match>
+    <description>Known benign broadcast noise (home network device)</description>
   </rule>
 
   <!-- Blocked traffic on the attacker interface -->
   <rule id="100300" level="5">
-    <if_sid>87701</if_sid>
-    <field name="interface">^em2$</field>
-    <description>pfSense blocked $(protocol) $(srcip) to $(dstip):$(dstport) on the ATTACKER interface</description>
+    <if_sid>87700</if_sid>
+    <match>,em2,match,block,</match>
+    <description>pfSense blocked traffic on the ATTACKER interface (em2)</description>
   </rule>
 
   <!-- Port scan correlation -->
   <rule id="100301" level="10" frequency="8" timeframe="10">
     <if_matched_sid>100300</if_matched_sid>
-    <same_source_ip />
     <description>pfSense: 8+ blocks from $(srcip) in 10s (possible port scan)</description>
     <mitre><id>T1046</id></mitre>
-  </rule>
-
-  <!-- Suppress known benign broadcast noise -->
-  <rule id="100302" level="0">
-    <if_sid>87701</if_sid>
-    <srcip>192.168.1.152</srcip>
-    <description>Known benign broadcast noise (home network device)</description>
   </rule>
 
 </group>
