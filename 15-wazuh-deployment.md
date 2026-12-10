@@ -167,14 +167,14 @@ Paste the complete ruleset below:
 <group name="local,safeline,waf,">
   <rule id="100200" level="3">
     <decoded_as>json</decoded_as>
-    <field name="log_source">safeline-waf</field>
+    <field name="waf_action">^\d+$</field>
     <description>SafeLine WAF event</description>
   </rule>
 
   <!-- action 1 = blocked -->
   <rule id="100201" level="5">
     <if_sid>100200</if_sid>
-    <match>"action":1</match>
+    <regex type="pcre2">"action"\s*:\s*1\b</regex>
     <description>SafeLine blocked $(url_path) from $(src_ip)</description>
     <mitre><id>T1190</id></mitre>
   </rule>
@@ -182,14 +182,14 @@ Paste the complete ruleset below:
   <!-- action 0 = detected but allowed through -->
   <rule id="100202" level="10">
     <if_sid>100200</if_sid>
-    <match>"action":0</match>
+    <regex type="pcre2">"action"\s*:\s*0\b</regex>
     <description>SafeLine detected but did NOT block $(url_path) from $(src_ip)</description>
     <mitre><id>T1190</id></mitre>
   </rule>
 
   <rule id="100203" level="12">
     <if_sid>100202</if_sid>
-    <field name="rule_id">m_timeout</field>
+    <match>m_timeout</match>
     <description>SafeLine engine timed out: request passed uninspected</description>
   </rule>
 
